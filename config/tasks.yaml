@@ -1,0 +1,56 @@
+---
+parse_product_request:
+  description: Parse the user's input query or uploaded image to extract structured
+    product requirements including category, specifications, price range, brand preferences,
+    and any other relevant criteria for marketplace searching
+  expected_output: A structured JSON object containing parsed product requirements
+    with fields like product_category, price_range, specifications, brand_preferences,
+    quality_requirements, and search_keywords
+  agent: input_interpreter
+search_marketplace_deals:
+  description: Search multiple e-commerce platforms (Amazon, eBay, Walmart, etc.)
+    using the structured product requirements to collect available products, prices,
+    seller information, ratings, and availability data
+  expected_output: A comprehensive dataset of products found across different marketplaces,
+    including product details, pricing, seller information, ratings, shipping costs,
+    and availability status
+  agent: marketplace_searcher
+  context:
+  - parse_product_request
+analyze_and_rank_deals:
+  description: Compare all collected products across different metrics including price,
+    shipping costs, seller ratings, return policies, and value proposition. Rank products
+    by overall deal quality and filter based on user preferences
+  expected_output: A ranked list of products with detailed analysis including total
+    cost comparisons, pros/cons for each option, risk assessments, and clear ranking
+    criteria explanations
+  agent: deal_analyzer
+  context:
+  - search_marketplace_deals
+generate_recommendations:
+  description: Create personalized product recommendations based on the analyzed deals,
+    suggest alternative products that offer better value, identify complementary items,
+    and provide strategic shopping advice
+  expected_output: A comprehensive recommendation report with top product suggestions,
+    alternative options, complementary products, timing advice for purchases, and
+    strategic shopping insights
+  agent: recommender
+  context:
+  - analyze_and_rank_deals
+deliver_results_to_user:
+  description: Format and send the shopping recommendations and deal analysis to the
+    user via their preferred communication method (email, Slack, etc.) with clear,
+    actionable information and purchase links
+  expected_output: Successfully delivered formatted shopping results to the user's
+    specified contact method with all necessary information for making purchase decisions
+  agent: notifier
+  context:
+  - generate_recommendations
+track_price_changes:
+  description: Save recommended products to the user's wishlist in a spreadsheet database
+    and set up monitoring for price drops and availability changes on tracked items
+  expected_output: Products successfully added to tracking database with initial price
+    data and monitoring configuration set up for future price alerts
+  agent: tracker
+  context:
+  - deliver_results_to_user
